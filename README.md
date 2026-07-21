@@ -1,5 +1,48 @@
 # Codex Text Gateway
 
+## Quick start: hosted gateway
+
+The current Cloud Run deployment is available at:
+
+```text
+https://codex-text-gateway-941436191445.europe-central2.run.app
+```
+
+The easiest way to use it is through
+[Swagger UI](https://codex-text-gateway-941436191445.europe-central2.run.app/docs/):
+
+1. Select **Authorize** and enter the `GATEWAY_API_TOKEN` value without the
+   `Bearer` prefix. The value is stored locally in `.env` and in Google Secret
+   Manager as `codex-gateway-api-token`.
+2. Run `GET /v1/auth`. If worker `1` is not authenticated, run
+   `POST /v1/auth/1/login`, open the returned `verificationUrl`, enter the
+   `userCode`, and approve access with the ChatGPT account.
+3. Run `POST /v1/generate` with a JSON body such as
+   `{"prompt":"Explain TCP in one paragraph."}`. The API immediately returns a
+   job `id` and `statusUrl`.
+4. Poll `GET /v1/generate/{id}` until `status` becomes `completed`, `failed`, or
+   `cancelled`. A completed job contains its answer in `text`.
+
+The same flow with `curl`:
+
+```bash
+GATEWAY_URL=https://codex-text-gateway-941436191445.europe-central2.run.app
+GATEWAY_API_TOKEN=replace-with-the-token-from-.env
+
+curl -X POST "$GATEWAY_URL/v1/generate" \
+  -H "Authorization: Bearer $GATEWAY_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"Reply with a short greeting."}'
+
+curl "$GATEWAY_URL/v1/generate/JOB_ID" \
+  -H "Authorization: Bearer $GATEWAY_API_TOKEN"
+```
+
+Use `GET /health` for liveness and `GET /ready` for readiness. Queue contents,
+job results, and Codex login state are stored only in container memory. A Cloud
+Run instance replacement therefore loses jobs and requires device
+authentication again.
+
 A TypeScript HTTP gateway that maintains a dynamic pool of long-running
 `codex app-server` processes and uses them exclusively for text generation.
 
