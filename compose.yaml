@@ -1,0 +1,40 @@
+services:
+  codex-text-gateway:
+    build:
+      context: .
+      args:
+        CODEX_VERSION: ${CODEX_VERSION:-0.144.2}
+    env_file:
+      - path: ${GATEWAY_ENV_FILE:-.env}
+        required: false
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=${TMPFS_SIZE:-256m},mode=1777
+    environment:
+      CODEX_WORKERS: ${CODEX_WORKERS:-1,2}
+      CODEX_MODEL_1: ${CODEX_MODEL_1:-}
+      CODEX_MODEL_2: ${CODEX_MODEL_2:-}
+      GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:?required}
+      AUTO_START_LOGIN: ${AUTO_START_LOGIN:-true}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-120000}
+      SHUTDOWN_GRACE_MS: ${SHUTDOWN_GRACE_MS:-120000}
+      MAX_PROMPT_CHARS: ${MAX_PROMPT_CHARS:-100000}
+      MAX_CONCURRENCY_PER_WORKER: ${MAX_CONCURRENCY_PER_WORKER:-1}
+      MAX_QUEUE: ${MAX_QUEUE:-100}
+      JOB_TTL_MS: ${JOB_TTL_MS:-3600000}
+      MAX_RETAINED_JOBS: ${MAX_RETAINED_JOBS:-1000}
+      LOG_CODEX_STDERR: ${LOG_CODEX_STDERR:-false}
+    ports:
+      - "${GATEWAY_BIND_ADDRESS:-127.0.0.1}:3000:3000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: ${PIDS_LIMIT:-512}
+    mem_limit: ${MEM_LIMIT:-1g}
+    cpus: ${CPU_LIMIT:-2.0}
+    stop_grace_period: ${STOP_GRACE_PERIOD:-130s}
+    restart: unless-stopped
+    deploy:
+      replicas: 1
