@@ -162,6 +162,20 @@ test("protects job and operational endpoints with bearer authentication", async 
   });
 });
 
+test("serves Cloud Run-safe and legacy health endpoints", async () => {
+  await withServer(async (baseUrl) => {
+    for (const path of ["/health", "/healthz"]) {
+      const response = await fetch(`${baseUrl}${path}`);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { status: "ok" });
+    }
+
+    for (const path of ["/ready", "/readyz"]) {
+      assert.equal((await fetch(`${baseUrl}${path}`)).status, 200);
+    }
+  });
+});
+
 test("starts and reports ChatGPT device login through the auth API", async () => {
   const generators = { "1": new FakeGenerator("1") };
   const authWorkers = {
@@ -199,6 +213,8 @@ test("serves the OpenAPI document and local Swagger UI assets", async () => {
     assert.ok(spec.paths["/v1/generate/{id}"]);
     assert.ok(spec.paths["/v1/auth"]);
     assert.ok(spec.paths["/v1/auth/{worker}/login"]);
+    assert.ok(spec.paths["/health"]);
+    assert.ok(spec.paths["/ready"]);
     assert.ok(spec.components.securitySchemes.bearerAuth);
 
     const redirect = await fetch(`${baseUrl}/docs`, { redirect: "manual" });
@@ -220,7 +236,7 @@ test("stops accepting jobs and reports not-ready during graceful shutdown", asyn
   await withServer(async (baseUrl, jobs) => {
     jobs.beginShutdown();
 
-    const readiness = await fetch(`${baseUrl}/readyz`);
+    const readiness = await fetch(`${baseUrl}/ready`);
     assert.equal(readiness.status, 503);
     const readinessBody = (await readiness.json()) as { accepting: boolean };
     assert.equal(readinessBody.accepting, false);

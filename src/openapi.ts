@@ -202,7 +202,7 @@ export function createOpenApiDocument(maxPromptChars: number): Record<string, un
           },
         },
       },
-      "/healthz": {
+      "/health": {
         get: {
           tags: ["Operations"],
           summary: "Liveness probe",
@@ -216,7 +216,7 @@ export function createOpenApiDocument(maxPromptChars: number): Record<string, un
           },
         },
       },
-      "/readyz": {
+      "/ready": {
         get: {
           tags: ["Operations"],
           summary: "Readiness probe",

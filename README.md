@@ -164,7 +164,7 @@ schema are public, but they do not contain tokens or prompts.
 
 ## Job API
 
-Every endpoint except `/healthz`, `/readyz`, `/docs/`, and `/openapi.json`
+Every endpoint except `/health`, `/ready`, `/docs/`, and `/openapi.json`
 requires:
 
 ```http
@@ -251,10 +251,14 @@ queue time, and execution time. Prompts and tokens are never logged.
 
 ## Health, readiness, and graceful shutdown
 
-- `GET /healthz` means the HTTP process is alive;
-- `GET /readyz` means the gateway accepts jobs and every worker is ready;
-- during shutdown, `/readyz` returns `503` and new jobs receive
+- `GET /health` means the HTTP process is alive;
+- `GET /ready` means the gateway accepts jobs and every worker is ready;
+- during shutdown, `/ready` returns `503` and new jobs receive
   `503 shutting_down`.
+
+The legacy `/healthz` and `/readyz` aliases remain available when running
+locally. Cloud Run reserves some paths ending in `z`, so hosted callers must
+use `/health` and `/ready`.
 
 On `SIGTERM`, the gateway stops accepting new jobs while continuing to serve
 polling requests. It waits up to `SHUTDOWN_GRACE_MS` for the queue to drain,

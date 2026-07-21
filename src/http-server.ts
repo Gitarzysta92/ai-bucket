@@ -65,12 +65,18 @@ export function createGatewayServer(options: HttpServerOptions): Server {
         return;
       }
 
-      if (request.method === "GET" && url.pathname === "/healthz") {
+      if (
+        request.method === "GET" &&
+        (url.pathname === "/health" || url.pathname === "/healthz")
+      ) {
         sendJson(response, 200, { status: "ok" });
         return;
       }
 
-      if (request.method === "GET" && url.pathname === "/readyz") {
+      if (
+        request.method === "GET" &&
+        (url.pathname === "/ready" || url.pathname === "/readyz")
+      ) {
         const workers = Object.fromEntries(
           Object.entries(options.generators).map(([id, generator]) => [id, generator.isReady]),
         );
